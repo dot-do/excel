@@ -8,6 +8,7 @@
 import * as XLSX from 'xlsx'
 import type { Cell, CellFormat, Color, RGBColor } from '../types'
 import type { WorkBook, WorkSheet, CellObject } from 'xlsx'
+import { colToIndex, indexToCol } from '../utils'
 
 // ============================================================================
 // Export Types
@@ -93,32 +94,6 @@ function colorToRGB(color: Color | undefined): string | undefined {
   }
 
   return `${r}${g}${b}`.toUpperCase()
-}
-
-/**
- * Convert column letter(s) to 0-based index
- */
-function colToIndex(col: string): number {
-  let index = 0
-  const upper = col.toUpperCase()
-  for (let i = 0; i < upper.length; i++) {
-    index = index * 26 + (upper.charCodeAt(i) - 64)
-  }
-  return index - 1
-}
-
-/**
- * Convert 0-based index to column letter(s)
- */
-function indexToCol(index: number): string {
-  let col = ''
-  let n = index + 1
-  while (n > 0) {
-    const remainder = (n - 1) % 26
-    col = String.fromCharCode(65 + remainder) + col
-    n = Math.floor((n - 1) / 26)
-  }
-  return col
 }
 
 // ============================================================================
@@ -212,11 +187,43 @@ export function cellToSheetJS(cell: Cell, options?: ExportOptions): CellObject {
   return result
 }
 
+interface SheetJSStyle {
+  font?: {
+    bold?: boolean
+    italic?: boolean
+    strike?: boolean
+    sz?: number
+    name?: string
+    underline?: boolean | number
+    color?: { rgb?: string }
+  }
+  fill?: {
+    fgColor?: { rgb?: string }
+    bgColor?: { rgb?: string }
+    patternType?: string
+  }
+  border?: {
+    top?: { style: string; color?: { rgb?: string } }
+    right?: { style: string; color?: { rgb?: string } }
+    bottom?: { style: string; color?: { rgb?: string } }
+    left?: { style: string; color?: { rgb?: string } }
+  }
+  alignment?: {
+    horizontal?: string
+    vertical?: string
+    wrapText?: boolean
+    shrinkToFit?: boolean
+    textRotation?: number
+    indent?: number
+  }
+  numFmt?: string
+}
+
 /**
  * Convert CellFormat to SheetJS style object
  */
-function convertFormat(format: CellFormat): any {
-  const style: any = {}
+function convertFormat(format: CellFormat): SheetJSStyle {
+  const style: SheetJSStyle = {}
 
   // Font conversion
   if (format.font) {

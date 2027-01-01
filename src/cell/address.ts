@@ -11,55 +11,21 @@ import type {
   ParsedReference,
   ReferenceType,
 } from '../types'
-
-/** Excel maximum row */
-const MAX_ROW = 1048576
-
-/** Excel maximum column index (XFD = 16383) */
-const MAX_COL_INDEX = 16383
+import { colToIndex as utilColToIndex, indexToCol as utilIndexToCol, MAX_ROW, MAX_COL_INDEX } from '../utils'
 
 /**
  * Convert column letter(s) to 0-based index
  * A=0, B=1, ..., Z=25, AA=26, AB=27, ...
  */
 export function colToIndex(col: string): number {
-  if (!col || col.length === 0) {
-    throw new Error('Column name cannot be empty')
-  }
-
-  const upper = col.toUpperCase()
-
-  // Validate: must be only letters
-  if (!/^[A-Z]+$/.test(upper)) {
-    throw new Error(`Invalid column name: ${col}`)
-  }
-
-  let index = 0
-  for (let i = 0; i < upper.length; i++) {
-    index = index * 26 + (upper.charCodeAt(i) - 64)
-  }
-
-  return index - 1 // Convert to 0-based
+  return utilColToIndex(col)
 }
 
 /**
  * Convert 0-based index to column letter(s)
  */
 export function indexToCol(index: number): string {
-  if (index < 0) {
-    throw new Error('Column index cannot be negative')
-  }
-
-  let col = ''
-  let n = index + 1 // Convert to 1-based for calculation
-
-  while (n > 0) {
-    const remainder = (n - 1) % 26
-    col = String.fromCharCode(65 + remainder) + col
-    n = Math.floor((n - 1) / 26)
-  }
-
-  return col
+  return utilIndexToCol(index)
 }
 
 /** A1 reference regex - handles both quoted and unquoted sheet names */
@@ -384,9 +350,22 @@ export function offsetReference(
 
 /**
  * Expand a range to an array of cell references
+ * @param rangeStr - The range string to expand (e.g., "A1:B2")
+ * @param maxCells - Maximum number of cells allowed (default: 100000). Set to prevent memory exhaustion.
+ * @throws Error if the range would generate more cells than maxCells
  */
-export function expandRange(rangeStr: string): string[] {
+export function expandRange(rangeStr: string, maxCells: number = 100000): string[] {
   const range = parseRange(rangeStr)
+
+  // Calculate total cells before expanding to prevent memory exhaustion
+  const rowCount = range.end.row - range.start.row + 1
+  const colCount = range.end.colIndex - range.start.colIndex + 1
+  const totalCells = rowCount * colCount
+
+  if (totalCells > maxCells) {
+    throw new Error(`Range too large: would generate ${totalCells} cells, maximum is ${maxCells}`)
+  }
+
   const cells: string[] = []
 
   for (let row = range.start.row; row <= range.end.row; row++) {

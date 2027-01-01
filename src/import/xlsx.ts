@@ -7,6 +7,7 @@
 import * as XLSX from 'xlsx'
 import type { Cell, CellFormat, CellMetadata, CellValue, CellValueType, CellErrorValue, CellPrimitive } from '../types'
 import { colToIndex, indexToCol } from '../cell/address'
+import { getCellId } from '../utils'
 
 /** Import options */
 export interface ImportOptions {
@@ -137,18 +138,6 @@ function tryInferBoolean(value: string): boolean | null {
   if (lower === 'true' || lower === 'yes') return true
   if (lower === 'false' || lower === 'no') return false
   return null
-}
-
-/**
- * Generate a cell ID from sheet, column, and row
- */
-function getCellId(sheet: string, col: string, row: number): string {
-  const needsQuotes = /[\s']/.test(sheet)
-  if (needsQuotes) {
-    const escapedSheet = sheet.replace(/'/g, "''")
-    return `'${escapedSheet}'!${col}${row}`
-  }
-  return `${sheet}!${col}${row}`
 }
 
 /**

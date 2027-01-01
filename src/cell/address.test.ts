@@ -363,6 +363,27 @@ describe('Cell Address Utilities', () => {
       const cells = expandRange('Sheet1!A1:A2')
       expect(cells).toEqual(['Sheet1!A1', 'Sheet1!A2'])
     })
+
+    it('should throw error for ranges exceeding default maxCells limit', () => {
+      // A full column reference A:A would have 1048576 cells, exceeding default 100000
+      expect(() => expandRange('A:A')).toThrow('Range too large: would generate 1048576 cells, maximum is 100000')
+    })
+
+    it('should throw error for ranges exceeding custom maxCells limit', () => {
+      // A1:J10 = 100 cells, so limit of 50 should throw
+      expect(() => expandRange('A1:J10', 50)).toThrow('Range too large: would generate 100 cells, maximum is 50')
+    })
+
+    it('should allow large ranges when maxCells is increased', () => {
+      // A1:Z100 = 26 * 100 = 2600 cells
+      const cells = expandRange('A1:Z100', 5000)
+      expect(cells).toHaveLength(2600)
+    })
+
+    it('should prevent memory exhaustion from full sheet range', () => {
+      // A1:XFD1048576 would be 16384 * 1048576 = 17,179,869,184 cells
+      expect(() => expandRange('A1:XFD1048576')).toThrow(/Range too large/)
+    })
   })
 
   describe('rangeContains', () => {

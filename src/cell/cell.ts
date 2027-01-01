@@ -15,26 +15,7 @@ import type {
   CreateCellOptions,
 } from '../types'
 import { colToIndex } from './address'
-
-/** All valid Excel error values */
-const ERROR_VALUES: CellErrorValue[] = [
-  '#NULL!',
-  '#DIV/0!',
-  '#VALUE!',
-  '#REF!',
-  '#NAME?',
-  '#NUM!',
-  '#N/A',
-  '#GETTING_DATA',
-  '#SPILL!',
-  '#CALC!',
-]
-
-/** Excel maximum row number */
-const MAX_ROW = 1048576
-
-/** Excel maximum column (XFD = 16383) */
-const MAX_COL = 16383
+import { getCellId as utilGetCellId, MAX_ROW, MAX_COL, ERROR_VALUES } from '../utils'
 
 /**
  * Infer the type of a cell value
@@ -88,16 +69,7 @@ export function createCellValue(
  * Generate a cell ID from sheet, column, and row
  */
 export function getCellId(sheet: string, col: string, row: number): string {
-  // Check if sheet name needs quoting
-  const needsQuotes = /[\s']/.test(sheet)
-
-  if (needsQuotes) {
-    // Escape single quotes by doubling them
-    const escapedSheet = sheet.replace(/'/g, "''")
-    return `'${escapedSheet}'!${col}${row}`
-  }
-
-  return `${sheet}!${col}${row}`
+  return utilGetCellId(sheet, col, row)
 }
 
 /**

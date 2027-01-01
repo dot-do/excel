@@ -22,15 +22,8 @@ import type {
   ErrorValueNode,
 } from './types'
 
-/**
- * Error thrown when a function is not yet implemented
- */
-export class NotImplementedError extends Error {
-  constructor(functionName: string) {
-    super(`${functionName} is not yet implemented`)
-    this.name = 'NotImplementedError'
-  }
-}
+// Re-export NotImplementedError for backwards compatibility
+export { NotImplementedError } from '../utils'
 
 /**
  * Tokenize a formula string into an array of tokens.

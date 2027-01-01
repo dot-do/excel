@@ -27,49 +27,13 @@ import type {
   IndexOptions,
 } from './types'
 import { CELL_INDEXES, SHEET_INDEXES, WORKBOOK_INDEXES } from './types'
+import { colToIndex, TransactionError, ConflictError } from '../utils'
 
 // ============================================================================
-// Error Classes
+// Error Classes (re-exported from utils)
 // ============================================================================
 
-/** Error thrown by stub implementations */
-export class NotImplementedError extends Error {
-  constructor(method: string) {
-    super(`Not implemented: ${method}`)
-    this.name = 'NotImplementedError'
-  }
-}
-
-/** Error thrown when a resource is not found */
-export class NotFoundError extends Error {
-  constructor(resource: string, id: string) {
-    super(`${resource} not found: ${id}`)
-    this.name = 'NotFoundError'
-  }
-}
-
-/** Error thrown during transaction failures */
-export class TransactionError extends Error {
-  constructor(message: string, public readonly cause?: Error) {
-    super(message)
-    this.name = 'TransactionError'
-  }
-}
-
-/** Conflict error thrown when optimistic lock fails */
-export class ConflictError extends Error {
-  constructor(
-    message: string,
-    public readonly collection: string,
-    public readonly id: string,
-    public readonly expectedVersion: number,
-    public readonly actualVersion: number,
-    public readonly operation?: 'write' | 'delete'
-  ) {
-    super(message)
-    this.name = 'ConflictError'
-  }
-}
+export { NotImplementedError, NotFoundError, TransactionError, ConflictError } from '../utils'
 
 // ============================================================================
 // Utility Functions
@@ -131,18 +95,6 @@ export function generateId(): string {
   const timestamp = Date.now().toString(36)
   const random = Math.random().toString(36).substring(2, 10)
   return `${timestamp}-${random}`
-}
-
-/**
- * Convert column letter(s) to 0-based index
- */
-function colToIndex(col: string): number {
-  let index = 0
-  const upper = col.toUpperCase()
-  for (let i = 0; i < upper.length; i++) {
-    index = index * 26 + (upper.charCodeAt(i) - 64)
-  }
-  return index - 1
 }
 
 /**
