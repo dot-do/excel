@@ -2,6 +2,37 @@
 
 > Spreadsheets at the Edge. Talk to Your Data. AI-First.
 
+## Getting Started
+
+### 1. Install
+
+```bash
+npm install excel.do
+```
+
+### 2. Import and Use
+
+```typescript
+import { excel } from 'excel.do'
+
+const report = await excel`quarterly sales by region`
+await excel`format as financial report`
+```
+
+### 3. Deploy Your Own
+
+```bash
+npx create-dotdo excel
+```
+
+### What's Next
+
+- [excel.do](https://excel.do) - Full documentation
+- [Docs](https://docs.excel.do) - API reference
+- [Discord](https://discord.gg/dotdo) - Community support
+
+---
+
 Microsoft charges $12.50/user/month for Excel. Google locks you into Sheets. Both require you to click through menus, remember functions, and manually format cells. Spreadsheets should be as simple as describing what you want.
 
 **excel.do** is the AI-native spreadsheet engine. Edge-first. Natural language. Zero configuration.
